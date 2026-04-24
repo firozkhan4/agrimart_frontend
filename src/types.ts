@@ -21,7 +21,7 @@ export interface CategoryDemand {
 }
 
 export interface Order {
-  _id: string;
+  _id?: string;
   customer: string;
   customerEmail?: string;
   customerPhone?: string;

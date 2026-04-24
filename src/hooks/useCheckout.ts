@@ -37,7 +37,6 @@ export const useCheckout = () => {
           const newOrders: Order[] = items.map((item) => ({
             // FIX: Use _id for the optimistic local update.
             // The backend will generate its own real MongoDB _id when saved.
-            _id: `temp_ORD-${Math.random().toString(36).substr(2, 6).toUpperCase()}`,
             customer: shippingDetails.name || user?.displayName || "Customer",
             customerEmail: shippingDetails.email || user?.email,
             customerPhone: shippingDetails.phone,
