@@ -1,48 +1,49 @@
-import { useMemo } from 'react';
-import { 
-  PieChart, 
-  Pie, 
-  Cell, 
-  ResponsiveContainer, 
+import { useMemo } from "react";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  ResponsiveContainer,
   Tooltip,
   Legend,
   BarChart,
   Bar,
   XAxis,
   YAxis,
-  CartesianGrid
-} from 'recharts';
-import { categoryDemand as initialCategoryDemand } from '../data/mockData';
-import { useProductStore } from '../store/useProductStore';
-import { useOrderStore } from '../store/useOrderStore';
-import { motion } from 'motion/react';
-import { Target, PieChart as PieIcon } from 'lucide-react';
+  CartesianGrid,
+} from "recharts";
+import { categoryDemand as initialCategoryDemand } from "../data/mockData";
+import { useProductStore } from "../store/useProductStore";
+import { useOrderStore } from "../store/useOrderStore";
+import { motion } from "motion/react";
+import { Target, PieChart as PieIcon } from "lucide-react";
 
-const COLORS = ['#2d5a27', '#e67e22', '#3498db', '#9b59b6'];
+const COLORS = ["#2d5a27", "#e67e22", "#3498db", "#9b59b6"];
 
 export default function ProductDemand() {
   const { products } = useProductStore();
   const { orders } = useOrderStore();
 
   const categoryDistribution = useMemo(() => {
-    const categories = ['Grains', 'Vegetables', 'Fruits', 'Legumes'];
-    const distribution = categories.map(cat => {
+    const categories = ["Grains", "Vegetables", "Fruits", "Legumes"];
+    const distribution = categories.map((cat) => {
       // Calculate share based on sales volume in orders
-      const salesCount = orders.filter(o => {
-        const product = products.find(p => p.id === o.productId);
-        return product?.category === cat && o.status !== 'Cancelled';
+      const salesCount = orders.filter((o) => {
+        const product = products.find((p) => p._id === o.productId);
+        return product?.category === cat && o.status !== "Cancelled";
       }).length;
 
       // Also factor in current inventory value/demand
       const inventoryCount = products
-        .filter(p => p.category === cat)
-        .reduce((acc, p) => acc + (p.demandScore / 10), 0);
+        .filter((p) => p.category === cat)
+        .reduce((acc, p) => acc + p.demandScore / 10, 0);
 
-      const initial = initialCategoryDemand.find(d => d.name === cat)?.value || 0;
+      const initial =
+        initialCategoryDemand.find((d) => d.name === cat)?.value || 0;
 
       return {
         name: cat,
-        value: initial + salesCount + inventoryCount
+        value: initial + salesCount + inventoryCount,
       };
     });
     return distribution;
@@ -52,18 +53,18 @@ export default function ProductDemand() {
     return [...products]
       .sort((a, b) => b.demandScore - a.demandScore)
       .slice(0, 5)
-      .map(p => ({
-        name: p.name.split(' ')[0], // Shorten name for chart
+      .map((p) => ({
+        name: p.name.split(" ")[0], // Shorten name for chart
         fullName: p.name,
         score: p.demandScore,
-        category: p.category
+        category: p.category,
       }));
   }, [products]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
       {/* Category Distribution */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         className="bg-white p-8 rounded-[2rem] card-shadow border border-slate-100"
@@ -74,10 +75,12 @@ export default function ProductDemand() {
           </div>
           <div>
             <h2 className="text-xl font-bold text-slate-900">Category Mix</h2>
-            <p className="text-sm text-slate-500">Market share by product category</p>
+            <p className="text-sm text-slate-500">
+              Market share by product category
+            </p>
           </div>
         </div>
-        
+
         <div className="h-[300px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
@@ -91,11 +94,18 @@ export default function ProductDemand() {
                 dataKey="value"
               >
                 {categoryDistribution.map((_, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} cornerRadius={4} />
+                  <Cell
+                    key={`cell-${index}`}
+                    fill={COLORS[index % COLORS.length]}
+                  />
                 ))}
               </Pie>
-              <Tooltip 
-                contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+              <Tooltip
+                contentStyle={{
+                  borderRadius: "16px",
+                  border: "none",
+                  boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
+                }}
               />
               <Legend verticalAlign="bottom" height={36} iconType="circle" />
             </PieChart>
@@ -104,7 +114,7 @@ export default function ProductDemand() {
       </motion.div>
 
       {/* Top Products Analysis */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         className="bg-white p-8 rounded-[2rem] card-shadow border border-slate-100"
@@ -114,31 +124,52 @@ export default function ProductDemand() {
             <Target className="w-5 h-5 text-blue-600" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-900">High Velocity Items</h2>
-            <p className="text-sm text-slate-500">Products with highest market demand scores</p>
+            <h2 className="text-xl font-bold text-slate-900">
+              High Velocity Items
+            </h2>
+            <p className="text-sm text-slate-500">
+              Products with highest market demand scores
+            </p>
           </div>
         </div>
 
         <div className="h-[300px] w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={topProducts} layout="vertical" margin={{ left: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="#f1f5f9" />
-              <XAxis type="number" hide />
-              <YAxis 
-                dataKey="name" 
-                type="category" 
-                axisLine={false} 
-                tickLine={false}
-                tick={{ fill: '#64748b', fontSize: 12, fontWeight: 600 }}
+            <BarChart
+              data={topProducts}
+              layout="vertical"
+              margin={{ left: 20 }}
+            >
+              <CartesianGrid
+                strokeDasharray="3 3"
+                horizontal={true}
+                vertical={false}
+                stroke="#f1f5f9"
               />
-              <Tooltip 
-                cursor={{ fill: '#f8fafc' }}
-                contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                formatter={(value: number) => [`${value}%`, 'Demand Score']}
+              <XAxis type="number" hide />
+              <YAxis
+                dataKey="name"
+                type="category"
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: "#64748b", fontSize: 12, fontWeight: 600 }}
+              />
+              <Tooltip
+                cursor={{ fill: "#f8fafc" }}
+                contentStyle={{
+                  borderRadius: "16px",
+                  border: "none",
+                  boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
+                }}
+                formatter={(value: any) => [`${value}%`, "Demand Score"]}
               />
               <Bar dataKey="score" radius={[0, 8, 8, 0]} barSize={32}>
                 {topProducts.map((_, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} fillOpacity={0.8} />
+                  <Cell
+                    key={`cell-${index}`}
+                    fill={COLORS[index % COLORS.length]}
+                    fillOpacity={0.8}
+                  />
                 ))}
               </Bar>
             </BarChart>

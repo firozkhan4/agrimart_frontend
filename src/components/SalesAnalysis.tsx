@@ -14,7 +14,6 @@ import {
 import { salesHistory as initialSalesHistory } from "../data/mockData";
 import { useOrderStore } from "../store/useOrderStore";
 import { motion, AnimatePresence } from "motion/react"; // Added AnimatePresence
-import { formatCurrency } from "../constants";
 import { TrendingUp, BarChart3 } from "lucide-react";
 
 const MONTHS = [

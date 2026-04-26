@@ -21,7 +21,6 @@ export function useLiveSimulation() {
         const randomProduct =
           products[Math.floor(Math.random() * products.length)];
         const newOrder: Order = {
-          id: `ORD-LIVE-${Math.random().toString(36).substr(2, 6).toUpperCase()}`,
           customer: [
             "Rahul Kumar",
             "Amit Singh",
@@ -35,11 +34,11 @@ export function useLiveSimulation() {
           status: "Pending",
           paymentStatus: "Pending",
           paymentMethod: "COD",
-          productId: randomProduct.id,
+          productId: randomProduct._id,
         };
 
         addOrders([newOrder]);
-        addNotification(`New inbound order: ${newOrder.id}`, "success");
+        addNotification(`New inbound order: ${newOrder._id}`, "success");
       }
     }, 60000);
 

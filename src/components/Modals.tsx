@@ -56,7 +56,7 @@ export function ProductDetailModal({
     if (!user || !product) return false;
     return orders.some(
       (o) =>
-        o.productId === product.id &&
+        o.productId === product._id &&
         o.customerEmail === user.email &&
         o.status === "Delivered",
     );
@@ -65,15 +65,15 @@ export function ProductDetailModal({
   if (!product) return null;
 
   const isAdmin = user?.role === "admin";
-  const productReviews = reviews.filter((r) => r.productId === product.id);
-  const { average, count } = getAverageRating(product.id);
+  const productReviews = reviews.filter((r) => r.productId === product._id);
+  const { average, count } = getAverageRating(product._id);
 
   const handleSubmitReview = (e: React.FormEvent) => {
     e.preventDefault();
     if (!comment.trim() || !user) return;
 
     addReview({
-      productId: product.id,
+      productId: product._id,
       userId: user.uid,
       userName: user.displayName || user.email.split("@")[0],
       rating,
@@ -1028,7 +1028,7 @@ export function OrderDetailsModal({
                   Order Summary
                 </h2>
                 <p className="text-xs text-slate-500 font-mono mt-1">
-                  ID: {order.id}
+                  ID: {order._id}
                 </p>
               </div>
               <button
@@ -1233,7 +1233,7 @@ export function TrackOrderModal({
                   Track Order
                 </h2>
                 <p className="text-xs text-slate-500 font-mono mt-1">
-                  ID: {order.id}
+                  ID: {order._id}
                 </p>
               </div>
               <button

@@ -13,11 +13,13 @@ export const useCartStore = create<CartState>((set) => ({
   cart: [],
   addToCart: (product) => {
     set((state) => {
-      const existing = state.cart.find((item) => item.productId === product.id);
+      const existing = state.cart.find(
+        (item) => item.productId === product._id,
+      );
       if (existing) {
         return {
           cart: state.cart.map((item) =>
-            item.productId === product.id
+            item.productId === product._id
               ? { ...item, quantity: item.quantity + 1 }
               : item,
           ),
@@ -28,7 +30,7 @@ export const useCartStore = create<CartState>((set) => ({
           ...state.cart,
           {
             id: Math.random().toString(36).substr(2, 9),
-            productId: product.id,
+            productId: product._id,
             name: product.name,
             price: product.price,
             quantity: 1,

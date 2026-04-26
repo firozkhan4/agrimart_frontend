@@ -10,10 +10,10 @@ interface ProductState {
   selectedCategory: string;
   setSearchQuery: (query: string) => void;
   setSelectedCategory: (category: string) => void;
-  addProduct: (product: Omit<Product, "id">) => void;
+  addProduct: (product: Omit<Product, "_id">) => void;
   updateProduct: (updatedProduct: Product) => void;
   deleteProduct: (id: string) => void;
-  bulkUpload: (newProducts: Omit<Product, "id">[]) => void;
+  bulkUpload: (newProducts: Omit<Product, "_id">[]) => void;
   addStock: (id: string, amount: number) => void;
   orderMore: (id: string) => void;
   decrementStock: (id: string, quantity: number) => void;
@@ -29,12 +29,14 @@ export const useProductStore = create<ProductState>((set) => ({
   setSelectedCategory: (selectedCategory) => set({ selectedCategory }),
   addProduct: (product) => {
     const id = Math.random().toString(36).substr(2, 9);
-    set((state) => ({ products: [...state.products, { ...product, id }] }));
+    set((state) => ({
+      products: [...state.products, { ...product, _id: id }],
+    }));
   },
   updateProduct: (updatedProduct) => {
     set((state) => ({
       products: state.products.map((p) =>
-        p.id === updatedProduct.id ? updatedProduct : p,
+        p._id === updatedProduct._id ? updatedProduct : p,
       ),
     }));
     if (updatedProduct.stockLevel < 100) {
@@ -42,19 +44,19 @@ export const useProductStore = create<ProductState>((set) => ({
     }
   },
   deleteProduct: (id) => {
-    set((state) => ({ products: state.products.filter((p) => p.id !== id) }));
+    set((state) => ({ products: state.products.filter((p) => p._id !== id) }));
   },
   bulkUpload: (newProducts) => {
     const productsWithIds = newProducts.map((p) => ({
       ...p,
-      id: Math.random().toString(36).substr(2, 9),
+      _id: Math.random().toString(36).substr(2, 9),
     }));
     set((state) => ({ products: [...state.products, ...productsWithIds] }));
   },
   addStock: (id, amount) => {
     set((state) => ({
       products: state.products.map((p) =>
-        p.id === id ? { ...p, stockLevel: p.stockLevel + amount } : p,
+        p._id === id ? { ...p, stockLevel: p.stockLevel + amount } : p,
       ),
     }));
   },
@@ -62,14 +64,14 @@ export const useProductStore = create<ProductState>((set) => ({
     // Legacy support for fixed +100
     set((state) => ({
       products: state.products.map((p) =>
-        p.id === id ? { ...p, stockLevel: p.stockLevel + 100 } : p,
+        p._id === id ? { ...p, stockLevel: p.stockLevel + 100 } : p,
       ),
     }));
   },
   decrementStock: (id, quantity) => {
     set((state) => ({
       products: state.products.map((p) => {
-        if (p.id === id) {
+        if (p._id === id) {
           const newStock = p.stockLevel - quantity;
           if (newStock < 100) {
             sendLowStockAlert(p.name, newStock);

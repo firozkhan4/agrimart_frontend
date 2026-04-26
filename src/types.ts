@@ -44,6 +44,7 @@ export interface Order {
 }
 
 export interface User {
+  id?: string;
   uid: string;
   email: string;
   role: "admin" | "user";

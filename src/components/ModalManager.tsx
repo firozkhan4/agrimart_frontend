@@ -14,7 +14,7 @@ export default function ModalManager() {
 
     const selectedProduct = ui.selectedProduct;
     const selectedOrder = ui.selectedOrder;
-    const linkedProduct = products.find(p => p.id === selectedOrder?.productId) || null;
+    const linkedProduct = products.find(p => p._id === selectedOrder?.productId) || null;
 
     return (
         <>

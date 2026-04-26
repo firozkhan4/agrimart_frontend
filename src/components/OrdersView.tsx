@@ -68,7 +68,7 @@ export default function OrdersView() {
       const searchLower = searchQuery.toLowerCase();
       const matchesSearch =
         !searchQuery ||
-        order._id.toLowerCase().includes(searchLower) ||
+        order._id?.toLowerCase().includes(searchLower) ||
         order.customer.toLowerCase().includes(searchLower) ||
         (product?.name.toLowerCase().includes(searchLower) ?? false);
 
@@ -414,7 +414,7 @@ export default function OrdersView() {
                                   <button
                                     onClick={() => {
                                       updateOrderStatus(
-                                        order._id,
+                                        order._id || "",
                                         getStatusConfig(order.status)
                                           .next as Order["status"],
                                         true,
@@ -472,7 +472,10 @@ export default function OrdersView() {
                               order.status !== "Cancelled" && (
                                 <button
                                   onClick={() =>
-                                    updateOrderStatus(order._id, "Cancelled")
+                                    updateOrderStatus(
+                                      order._id || "",
+                                      "Cancelled",
+                                    )
                                   }
                                   className="text-xs text-red-500 font-medium hover:underline"
                                 >
@@ -650,7 +653,7 @@ export default function OrdersView() {
                           {order.status === "Pending" && (
                             <button
                               onClick={() => {
-                                updateOrderStatus(order._id, "Cancelled");
+                                updateOrderStatus(order._id || "", "Cancelled");
                                 addNotification(
                                   `Order ${order._id} cancelled`,
                                   "warning",

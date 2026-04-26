@@ -33,7 +33,7 @@ export const useCheckout = () => {
       action: async () => {
         ui.setIsConfirmOpen(false);
 
-        const placeOrder = (paymentId?: string) => {
+        const placeOrder = () => {
           const newOrders: Order[] = items.map((item) => ({
             // FIX: Use _id for the optimistic local update.
             // The backend will generate its own real MongoDB _id when saved.
